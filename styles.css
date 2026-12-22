@@ -422,6 +422,7 @@ h2 { background-origin: border-box; padding-bottom: 14px !important; margin-bott
 .place { margin: 0; }
 .place h4 { font-size: 34px; line-height: 48px; margin: 0; }
 .place p { margin: 0; }
+main .place__note { margin-top: 24px; text-wrap: balance; }
 .place__photos { grid-template-columns: minmax(0, 1fr); margin-top: 24px; gap: 12px; }
 .place__row { gap: 12px; }
 
