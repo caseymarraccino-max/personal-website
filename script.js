@@ -220,13 +220,32 @@ function visit(i) {
   spinTo(stop);
 }
 
-function setZoom(value) {
+let zoomGoal = 1;
+function setZoom(value, ms = 300) {
   const from = zoom;
-  const to = Math.max(1, Math.min(maxZoom, value));
+  const to = zoomGoal = Math.max(1, Math.min(maxZoom, value));
   zoomIn.disabled = to === maxZoom;
   zoomOut.disabled = to === 1;
-  animate(300, t => { zoom = from + (to - from) * t; });
+  animate(ms, t => { zoom = from + (to - from) * t; });
 }
+
+// The scroll wheel zooms while the mouse is over the globe. A scroll that started elsewhere on
+// the page keeps scrolling the page, and so does scrolling out from a globe at its normal size.
+let wheelAt = -Infinity;
+let wheelZooms = false;
+window.addEventListener('wheel', e => {
+  if (e.timeStamp - wheelAt > 250) {
+    const further = e.deltaY < 0 ? zoomGoal < maxZoom : zoomGoal > 1;
+    wheelZooms = globe.contains(e.target) && e.deltaY !== 0 && (further || e.ctrlKey);
+  }
+  wheelAt = e.timeStamp;
+  if (!wheelZooms || !globe.contains(e.target)) return;
+  e.preventDefault();
+  const pixels = e.deltaY * [1, 33, 400][e.deltaMode];
+  const step = Math.max(-150, Math.min(150, pixels)) * (e.ctrlKey ? .01 : .002);
+  const next = Math.max(1, Math.min(maxZoom, zoomGoal * Math.exp(-step)));
+  if (next !== zoomGoal) setZoom(next, 150);
+}, { passive: false });
 
 // Dragging, with a little momentum on release
 let drag = null;
@@ -283,8 +302,8 @@ canvas.addEventListener('keydown', e => {
 pins.forEach((pin, i) => pin.addEventListener('click', () => visit(i)));
 document.getElementById('place-prev').addEventListener('click', () => visit(stop - 1));
 document.getElementById('place-next').addEventListener('click', () => visit(stop + 1));
-zoomIn.addEventListener('click', () => setZoom(zoom * 1.6));
-zoomOut.addEventListener('click', () => setZoom(zoom / 1.6));
+zoomIn.addEventListener('click', () => setZoom(zoomGoal * 1.6));
+zoomOut.addEventListener('click', () => setZoom(zoomGoal / 1.6));
 document.querySelector('.travel__globe').hidden = false;
 turn(-places[0][0], -places[0][1]);
 openStop(0);
