@@ -69,7 +69,7 @@ const ctx = canvas.getContext('2d');
 const projection = globeLib.geoOrthographic().clipAngle(90).precision(.4);
 const path = globeLib.geoPath(projection, ctx);
 const graticule = globeLib.geoGraticule10();
-const maxZoom = 5;
+const maxZoom = 10;
 let size = 0;
 let zoom = 1;
 let stop = 0;
@@ -81,7 +81,7 @@ const labelSpots = [];
 let colors = {};
 function readColors() {
   const css = getComputedStyle(document.documentElement);
-  for (const name of ['sea', 'sea-edge', 'grid', 'land', 'borders', 'hatch']) colors[name] = css.getPropertyValue(`--globe-${name}`).trim();
+  for (const name of ['sea', 'sea-edge', 'grid', 'land', 'visited', 'borders', 'hatch']) colors[name] = css.getPropertyValue(`--globe-${name}`).trim();
   colors.pattern = null;
   if (colors.hatch === 'none') return;
   const tile = document.createElement('canvas');
@@ -103,12 +103,14 @@ function draw() {
   sea.addColorStop(1, colors['sea-edge']);
   ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = sea; ctx.fill();
   ctx.beginPath(); path(graticule); ctx.strokeStyle = colors.grid; ctx.lineWidth = 1; ctx.stroke();
-  ctx.beginPath(); path(globeLib.land); ctx.fillStyle = colors.land; ctx.fill();
+  ctx.beginPath(); path(globeLib.unvisited); ctx.fillStyle = colors.land; ctx.fill();
   if (colors.pattern) { ctx.fillStyle = colors.pattern; ctx.fill(); }
+  ctx.beginPath(); path(globeLib.visited); ctx.fillStyle = colors.visited; ctx.fill();
+  ctx.beginPath(); path(globeLib.stateBorders); ctx.strokeStyle = colors.borders; ctx.lineWidth = .5; ctx.stroke();
   ctx.beginPath(); path(globeLib.borders); ctx.strokeStyle = colors.borders; ctx.lineWidth = .75; ctx.stroke();
 
   const [lon, lat] = projection.rotate();
-  const box = globe.clientWidth < 420 ? { w: 11, h: 16 } : { w: 14, h: 20 };
+  const box = globe.clientWidth < 420 ? { w: 9, h: 18 } : { w: 10, h: 20 };
   const heads = pins.map((pin, i) => {
     const [x, y] = projection(places[i]);
     const facing = globeLib.geoDistance(places[i], [-lon, -lat]) < 1.4;
@@ -211,13 +213,24 @@ function spinTo(i) {
 
 function openStop(i) {
   stop = (i + stops.length) % stops.length;
-  stops.forEach((place, n) => { place.hidden = n !== stop; });
+  // Cities from one trip share its photos, under the name of the city that was picked
+  stops.forEach(place => { place.hidden = place !== stops[stop]; });
+  stops[stop].querySelector('h4').textContent = pins[stop].textContent;
   pins.forEach((pin, n) => pin.setAttribute('aria-pressed', String(n === stop)));
 }
 
 function visit(i) {
   openStop(i);
   spinTo(stop);
+}
+
+// Previous and next go trip by trip, past places that have no photos
+function visitTrip(by) {
+  let i = stop;
+  do i = (i + by + stops.length) % stops.length;
+  while (stops[i] === stops[stop] || !stops[i].querySelector('.place__photos'));
+  while (stops[i - 1] === stops[i]) i--;
+  visit(i);
 }
 
 let zoomGoal = 1;
@@ -300,8 +313,8 @@ canvas.addEventListener('keydown', e => {
 });
 
 pins.forEach((pin, i) => pin.addEventListener('click', () => visit(i)));
-document.getElementById('place-prev').addEventListener('click', () => visit(stop - 1));
-document.getElementById('place-next').addEventListener('click', () => visit(stop + 1));
+document.getElementById('place-prev').addEventListener('click', () => visitTrip(-1));
+document.getElementById('place-next').addEventListener('click', () => visitTrip(1));
 zoomIn.addEventListener('click', () => setZoom(zoomGoal * 1.6));
 zoomOut.addEventListener('click', () => setZoom(zoomGoal / 1.6));
 document.querySelector('.travel__globe').hidden = false;

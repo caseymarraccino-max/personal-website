@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="styles.css?v=6e33cf72">
+  <link rel="stylesheet" href="styles.css?v=9df1218e">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -287,26 +287,38 @@
         </div>
 
         <h3 class="fun__title fun__title--map">Where I've been</h3>
-        <p class="fun__hint">Drag the globe to spin it, and pick a pin to see photos from that stop.</p>
+        <p class="fun__hint">Gold marks the countries and states I've been to. Drag the globe to spin it, scroll to zoom, and pick a pin to see photos from that stop.</p>
         <div class="travel">
           <div class="travel__globe" hidden>
             <div class="globe">
-              <canvas tabindex="0" role="img" aria-label="Globe with a pin for each place. Use the arrow keys to spin it."></canvas>
+              <canvas tabindex="0" role="img" aria-label="Globe with the countries and states I have been to shaded, and a pin for each city. Use the arrow keys to spin it."></canvas>
               <button class="pin" type="button" data-place="valencia" data-lon="-0.376" data-lat="39.47" data-side="left"><span>Valencia</span></button>
               <button class="pin" type="button" data-place="mallorca" data-lon="2.9" data-lat="39.65" data-side="right"><span>Mallorca</span></button>
-              <button class="pin" type="button" data-place="morocco" data-lon="-7.99" data-lat="31.63" data-side="left"><span>Morocco</span></button>
-              <button class="pin" type="button" data-place="andalucia" data-lon="-4.9" data-lat="37.4" data-side="left"><span>Andalucía</span></button>
+              <button class="pin" type="button" data-place="morocco" data-lon="-7.99" data-lat="31.63" data-side="right"><span>Marrakesh</span></button>
+              <button class="pin" type="button" data-place="morocco" data-lon="-8.24" data-lat="31.48" data-side="left"><span>Agafay Desert</span></button>
+              <button class="pin" type="button" data-place="andalucia" data-lon="-5.99" data-lat="37.39" data-side="left"><span>Seville</span></button>
+              <button class="pin" type="button" data-place="andalucia" data-lon="-3.6" data-lat="37.18" data-side="right"><span>Granada</span></button>
+              <button class="pin" type="button" data-place="andalucia" data-lon="-4.78" data-lat="37.88" data-side="left"><span>Córdoba</span></button>
+              <button class="pin" type="button" data-place="andalucia" data-lon="-4.42" data-lat="36.72" data-side="left"><span>Málaga</span></button>
+              <button class="pin" type="button" data-place="madrid" data-lon="-3.7" data-lat="40.42" data-side="left"><span>Madrid</span></button>
               <button class="pin" type="button" data-place="rome" data-lon="12.5" data-lat="41.9" data-side="right"><span>Rome</span></button>
-              <button class="pin" type="button" data-place="netherlands" data-lon="4.9" data-lat="52.37" data-side="right"><span>Netherlands</span></button>
+              <button class="pin" type="button" data-place="netherlands" data-lon="4.9" data-lat="52.37" data-side="right"><span>Amsterdam</span></button>
               <button class="pin" type="button" data-place="london" data-lon="-0.13" data-lat="51.5" data-side="left"><span>London</span></button>
-              <button class="pin" type="button" data-place="arizona" data-lon="-111.9" data-lat="35.4" data-side="left"><span>Arizona</span></button>
-              <button class="pin" type="button" data-place="utah" data-lon="-112.95" data-lat="37.27" data-side="left"><span>Utah</span></button>
-              <button class="pin" type="button" data-place="new-york" data-lon="-74.0" data-lat="40.71" data-side="right"><span>New York</span></button>
-              <button class="pin" type="button" data-place="guatemala" data-lon="-90.6" data-lat="15.4" data-side="left"><span>Guatemala</span></button>
+              <button class="pin" type="button" data-place="arizona" data-lon="-112.11" data-lat="36.06" data-side="left"><span>Grand Canyon</span></button>
+              <button class="pin" type="button" data-place="arizona" data-lon="-111.76" data-lat="34.87" data-side="right"><span>Sedona</span></button>
+              <button class="pin" type="button" data-place="utah" data-lon="-112.95" data-lat="37.27" data-side="left"><span>Zion</span></button>
+              <button class="pin" type="button" data-place="new-york" data-lon="-74.0" data-lat="40.71" data-side="right"><span>New York City</span></button>
+              <button class="pin" type="button" data-place="guatemala" data-lon="-91.19" data-lat="14.69" data-side="left"><span>Lake Atitlán</span></button>
+              <button class="pin" type="button" data-place="guatemala" data-lon="-90.73" data-lat="14.56" data-side="left"><span>Antigua</span></button>
+              <button class="pin" type="button" data-place="guatemala" data-lon="-89.96" data-lat="15.53" data-side="right"><span>Semuc Champey</span></button>
+              <button class="pin" type="button" data-place="guatemala" data-lon="-89.62" data-lat="17.22" data-side="left"><span>Tikal</span></button>
               <button class="pin" type="button" data-place="charlottesville" data-lon="-78.48" data-lat="38.03" data-side="right"><span>Charlottesville</span></button>
-              <button class="pin" type="button" data-place="costa-rica" data-lon="-84.5" data-lat="10.2" data-side="left"><span>Costa Rica</span></button>
-              <button class="pin" type="button" data-place="mexico" data-lon="-87.2" data-lat="20.8" data-side="left"><span>Mexico</span></button>
-              <button class="pin" type="button" data-place="west-virginia" data-lon="-80.6" data-lat="38.7" data-side="left"><span>West Virginia</span></button>
+              <button class="pin" type="button" data-place="costa-rica" data-lon="-84.65" data-lat="10.47" data-side="right"><span>La Fortuna</span></button>
+              <button class="pin" type="button" data-place="costa-rica" data-lon="-84.82" data-lat="10.31" data-side="left"><span>Monteverde</span></button>
+              <button class="pin" type="button" data-place="costa-rica" data-lon="-84.14" data-lat="9.39" data-side="right"><span>Manuel Antonio</span></button>
+              <button class="pin" type="button" data-place="mexico" data-lon="-86.85" data-lat="21.16" data-side="right"><span>Cancún</span></button>
+              <button class="pin" type="button" data-place="puerto-vallarta" data-lon="-105.25" data-lat="20.65" data-side="left"><span>Puerto Vallarta</span></button>
+              <button class="pin" type="button" data-place="west-virginia" data-lon="-79.37" data-lat="38.83" data-side="left"><span>Seneca Rocks</span></button>
             </div>
             <div class="globe__controls">
               <button type="button" id="place-prev">Previous stop</button>
@@ -348,8 +360,8 @@
               </div>
             </article>
             <article class="place" id="place-morocco">
-              <h4>Morocco</h4>
-              <p class="place__when">February 2024</p>
+              <h4>Marrakesh</h4>
+              <p class="place__when">Morocco, February 2024</p>
               <p class="place__note">$7/night hostel :)</p>
               <div class="place__photos" data-gallery>
                 <div class="place__row">
@@ -362,7 +374,7 @@
               </div>
             </article>
             <article class="place" id="place-andalucia">
-              <h4>Andalucía</h4>
+              <h4>Seville</h4>
               <p class="place__when">Spain, February 2024</p>
               <p class="place__note">slept on a bus for 3 nights, but worth it</p>
               <div class="place__photos" data-gallery>
@@ -383,8 +395,8 @@
               </div>
             </article>
             <article class="place" id="place-netherlands">
-              <h4>Netherlands</h4>
-              <p class="place__when">April 2024</p>
+              <h4>Amsterdam</h4>
+              <p class="place__when">Netherlands, April 2024</p>
               <p class="place__note">Shoutout Roy for driving us around</p>
               <div class="place__photos" data-gallery>
                 <div class="place__row">
@@ -404,8 +416,8 @@
               </div>
             </article>
             <article class="place" id="place-arizona">
-              <h4>Arizona</h4>
-              <p class="place__when">March 2025</p>
+              <h4>Grand Canyon</h4>
+              <p class="place__when">Arizona, March 2025</p>
               <p class="place__note">Spreak '25</p>
               <div class="place__photos" data-gallery>
                 <div class="place__row">
@@ -417,8 +429,8 @@
               </div>
             </article>
             <article class="place" id="place-utah">
-              <h4>Utah</h4>
-              <p class="place__when">March 2025</p>
+              <h4>Zion</h4>
+              <p class="place__when">Utah, March 2025</p>
               <p class="place__note">Spreak '25</p>
               <div class="place__photos" data-gallery>
                 <div class="place__row">
@@ -428,7 +440,7 @@
               </div>
             </article>
             <article class="place" id="place-new-york">
-              <h4>New York</h4>
+              <h4>New York City</h4>
               <p class="place__when">Summers 2025 and 2026, December 2026</p>
               <p class="place__note">Grew up in Nyack, the city will soon be home</p>
               <div class="place__photos" data-gallery>
@@ -447,8 +459,8 @@
               </div>
             </article>
             <article class="place" id="place-guatemala">
-              <h4>Guatemala</h4>
-              <p class="place__when">March 2026</p>
+              <h4>Lake Atitlán</h4>
+              <p class="place__when">Guatemala, March 2026</p>
               <p class="place__note">Spreak '26</p>
               <div class="place__photos" data-gallery>
                 <div class="place__row">
@@ -483,8 +495,8 @@
               </div>
             </article>
             <article class="place" id="place-costa-rica">
-              <h4>Costa Rica</h4>
-              <p class="place__when">May 2026</p>
+              <h4>La Fortuna</h4>
+              <p class="place__when">Costa Rica, May 2026</p>
               <p class="place__note">Post grad trip</p>
               <div class="place__photos" data-gallery>
                 <div class="place__row place__row--tall">
@@ -493,8 +505,8 @@
               </div>
             </article>
             <article class="place" id="place-mexico">
-              <h4>Mexico</h4>
-              <p class="place__when">October 2026</p>
+              <h4>Cancún</h4>
+              <p class="place__when">Mexico, October 2026</p>
               <p class="place__note">With the grandparents</p>
               <div class="place__photos" data-gallery>
                 <div class="place__row place__row--tall">
@@ -503,8 +515,8 @@
               </div>
             </article>
             <article class="place" id="place-west-virginia">
-              <h4>West Virginia</h4>
-              <p class="place__when">October 2026</p>
+              <h4>Seneca Rocks</h4>
+              <p class="place__when">West Virginia, October 2026</p>
               <p class="place__note">Beauty of West Virginia surprised me, would highly recommend Seneca Rocks</p>
               <div class="place__photos" data-gallery>
                 <div class="place__row">
@@ -513,6 +525,14 @@
                   <button type="button" style="--r:0.75" data-full="img/travel-west-virginia-creek.jpg"><img loading="lazy" src="img/travel-west-virginia-creek-sm.jpg" alt="Creek lined with fall trees"></button>
                 </div>
               </div>
+            </article>
+            <article class="place" id="place-madrid">
+              <h4>Madrid</h4>
+              <p class="place__when">Spain</p>
+            </article>
+            <article class="place" id="place-puerto-vallarta">
+              <h4>Puerto Vallarta</h4>
+              <p class="place__when">Mexico</p>
             </article>
           </div>
         </div>
@@ -550,8 +570,8 @@
     </div>
   </dialog>
 
-  <script src="globe-lib.js?v=b818f756"></script>
-  <script src="script.js?v=baf3981a"></script>
+  <script src="globe-lib.js?v=af0aecb4"></script>
+  <script src="script.js?v=ab62feba"></script>
   <script src="grid.js?v=c14802cb"></script>
 </body>
 </html>
