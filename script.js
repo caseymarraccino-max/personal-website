@@ -1,0 +1,248 @@
+// Photo and video viewer
+const viewer = document.getElementById('viewer');
+const media = document.getElementById('viewer-media');
+const caption = document.getElementById('viewer-caption');
+const prev = document.getElementById('viewer-prev');
+const next = document.getElementById('viewer-next');
+let items = [];
+let index = 0;
+
+function show(i) {
+  index = i;
+  const item = items[i];
+  const text = item.dataset.alt || item.querySelector('img').alt;
+  let el;
+  if (item.dataset.video) {
+    el = document.createElement('video');
+    el.src = item.dataset.video;
+    el.poster = item.dataset.full;
+    el.controls = true;
+    el.autoplay = true;
+    el.muted = true;
+    el.playsInline = true;
+  } else {
+    el = document.createElement('img');
+    el.src = item.dataset.full;
+    el.alt = text;
+  }
+  media.replaceChildren(el);
+  caption.textContent = item.closest('[data-no-captions]') ? '' : item.dataset.caption || text;
+  prev.disabled = i === 0;
+  next.disabled = i === items.length - 1;
+}
+
+function step(by) {
+  const target = index + by;
+  if (target >= 0 && target < items.length) show(target);
+}
+
+document.querySelectorAll('[data-gallery]').forEach(gallery => {
+  const buttons = [...gallery.querySelectorAll('button[data-full]')];
+  buttons.forEach((button, i) => button.addEventListener('click', () => {
+    items = buttons;
+    show(i);
+    viewer.showModal();
+  }));
+});
+
+prev.addEventListener('click', () => step(-1));
+next.addEventListener('click', () => step(1));
+document.getElementById('viewer-close').addEventListener('click', () => viewer.close());
+viewer.addEventListener('close', () => media.replaceChildren());
+viewer.addEventListener('click', e => { if (e.target === media) viewer.close(); });
+viewer.addEventListener('keydown', e => {
+  if (e.target.tagName === 'VIDEO') return;
+  if (e.key === 'ArrowLeft') step(-1);
+  if (e.key === 'ArrowRight') step(1);
+});
+
+// Travel globe: drag to spin, pick a pin to see that stop's photos
+const globe = document.querySelector('.globe');
+const canvas = globe.querySelector('canvas');
+const pins = [...globe.querySelectorAll('.pin')];
+const stops = pins.map(pin => document.getElementById(`place-${pin.dataset.place}`));
+const places = pins.map(pin => [Number(pin.dataset.lon), Number(pin.dataset.lat)]);
+const zoomIn = document.getElementById('globe-in');
+const zoomOut = document.getElementById('globe-out');
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+const ctx = canvas.getContext('2d');
+const projection = globeLib.geoOrthographic().clipAngle(90).precision(.4);
+const path = globeLib.geoPath(projection, ctx);
+const graticule = globeLib.geoGraticule10();
+const maxZoom = 5;
+let size = 0;
+let zoom = 1;
+let stop = 0;
+let motion = 0;
+let labelSizes = [];
+
+// Globe colors come from the stylesheet, so each theme can set its own
+let colors = {};
+function readColors() {
+  const css = getComputedStyle(document.documentElement);
+  for (const name of ['sea', 'sea-edge', 'grid', 'land', 'borders', 'hatch']) colors[name] = css.getPropertyValue(`--globe-${name}`).trim();
+  colors.pattern = null;
+  if (colors.hatch === 'none') return;
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 7;
+  const t = tile.getContext('2d');
+  t.strokeStyle = colors.hatch;
+  t.lineWidth = 1;
+  t.beginPath(); t.moveTo(-1, 8); t.lineTo(8, -1); t.stroke();
+  colors.pattern = ctx.createPattern(tile, 'repeat');
+}
+readColors();
+
+function draw() {
+  const r = size / 2;
+  projection.translate([r, r]).scale((r - 1) * zoom);
+  ctx.clearRect(0, 0, size, size);
+  const sea = ctx.createRadialGradient(r * .7, r * .6, r * .1, r, r, r);
+  sea.addColorStop(0, colors.sea);
+  sea.addColorStop(1, colors['sea-edge']);
+  ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = sea; ctx.fill();
+  ctx.beginPath(); path(graticule); ctx.strokeStyle = colors.grid; ctx.lineWidth = 1; ctx.stroke();
+  ctx.beginPath(); path(globeLib.land); ctx.fillStyle = colors.land; ctx.fill();
+  if (colors.pattern) { ctx.fillStyle = colors.pattern; ctx.fill(); }
+  ctx.beginPath(); path(globeLib.borders); ctx.strokeStyle = colors.borders; ctx.lineWidth = .75; ctx.stroke();
+
+  const [lon, lat] = projection.rotate();
+  const labels = [];
+  // The open stop goes first so its label always shows; labels that would cover another are dropped
+  const order = [stop, ...pins.keys()].filter((i, n, all) => all.indexOf(i) === n);
+  order.forEach(i => {
+    const pin = pins[i];
+    const [x, y] = projection(places[i]);
+    const facing = globeLib.geoDistance(places[i], [-lon, -lat]) < 1.4;
+    pin.hidden = !facing || Math.hypot(x - r, y - r) > r - 4;
+    if (pin.hidden) return;
+    pin.style.left = `${x}px`;
+    pin.style.top = `${y}px`;
+    const width = labelSizes[i] + 12;
+    const left = x + width > size || (x - width > 0 && pin.dataset.side === 'left');
+    const top = y + (Number(pin.dataset.nudge) || 0);
+    const box = [left ? x - width : x + 8, top - 9, left ? x - 8 : x + width, top + 9];
+    const clash = labels.some(o => box[0] < o[2] && o[0] < box[2] && box[1] < o[3] && o[1] < box[3]);
+    if (!clash) labels.push(box);
+    pin.classList.toggle('pin--left', left);
+    pin.classList.toggle('pin--quiet', clash);
+  });
+}
+
+function fit() {
+  size = canvas.clientWidth;
+  if (!size) return; // its tab is closed
+  const scale = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = canvas.height = Math.round(size * scale);
+  pins.forEach(pin => { pin.hidden = false; });
+  labelSizes = pins.map(pin => pin.querySelector('span').offsetWidth);
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  draw();
+}
+
+function halt() { cancelAnimationFrame(motion); }
+
+function animate(ms, frame) {
+  halt();
+  if (calm.matches) { frame(1); draw(); return; }
+  const start = performance.now();
+  (function tick(now) {
+    const t = Math.min(Math.max((now - start) / ms, 0), 1);
+    frame(1 - (1 - t) ** 3);
+    draw();
+    if (t < 1) motion = requestAnimationFrame(tick);
+  })(start);
+}
+
+function turn(lon, lat) {
+  projection.rotate([lon, Math.max(-85, Math.min(85, lat))]);
+}
+
+function spinTo(i) {
+  const [lon0, lat0] = projection.rotate();
+  const lon = ((-places[i][0] - lon0 + 540) % 360 + 360) % 360 - 180;
+  const lat = -places[i][1] - lat0;
+  animate(900, t => turn(lon0 + lon * t, lat0 + lat * t));
+}
+
+function openStop(i) {
+  stop = (i + stops.length) % stops.length;
+  stops.forEach((place, n) => { place.hidden = n !== stop; });
+  pins.forEach((pin, n) => pin.setAttribute('aria-pressed', String(n === stop)));
+}
+
+function visit(i) {
+  openStop(i);
+  spinTo(stop);
+}
+
+function setZoom(value) {
+  const from = zoom;
+  const to = Math.max(1, Math.min(maxZoom, value));
+  zoomIn.disabled = to === maxZoom;
+  zoomOut.disabled = to === 1;
+  animate(300, t => { zoom = from + (to - from) * t; });
+}
+
+// Dragging, with a little momentum on release
+let drag = null;
+let dragged = false;
+
+globe.addEventListener('pointerdown', e => {
+  if (e.button) return;
+  halt();
+  dragged = false;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp, vx: 0, vy: 0 };
+});
+globe.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x;
+  const dy = e.clientY - drag.y;
+  if (!dragged) {
+    if (Math.hypot(dx, dy) < 5) return;
+    dragged = true;
+    globe.setPointerCapture(e.pointerId);
+    globe.classList.add('is-dragging');
+  }
+  const degrees = 115 / (size * zoom);
+  const [lon, lat] = projection.rotate();
+  turn(lon + dx * degrees, lat - dy * degrees);
+  const ms = Math.max(e.timeStamp - drag.at, 1);
+  Object.assign(drag, { x: e.clientX, y: e.clientY, at: e.timeStamp, vx: dx * degrees / ms, vy: -dy * degrees / ms });
+  draw();
+});
+function release(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const { vx, vy, at } = drag;
+  drag = null;
+  globe.classList.remove('is-dragging');
+  if (!dragged || calm.matches || e.timeStamp - at > 80 || Math.hypot(vx, vy) < .01) return;
+  const [lon, lat] = projection.rotate();
+  animate(1200, t => turn(lon + vx * 400 * t, lat + vy * 400 * t));
+}
+globe.addEventListener('pointerup', release);
+globe.addEventListener('pointercancel', release);
+globe.addEventListener('click', e => {
+  if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; }
+}, true);
+
+canvas.addEventListener('keydown', e => {
+  const by = { ArrowLeft: [15, 0], ArrowRight: [-15, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key];
+  if (!by) return;
+  e.preventDefault();
+  halt();
+  const [lon, lat] = projection.rotate();
+  turn(lon + by[0] / zoom, lat + by[1] / zoom);
+  draw();
+});
+
+pins.forEach((pin, i) => pin.addEventListener('click', () => visit(i)));
+document.getElementById('place-prev').addEventListener('click', () => visit(stop - 1));
+document.getElementById('place-next').addEventListener('click', () => visit(stop + 1));
+zoomIn.addEventListener('click', () => setZoom(zoom * 1.6));
+zoomOut.addEventListener('click', () => setZoom(zoom / 1.6));
+document.querySelector('.travel__globe').hidden = false;
+turn(-places[0][0], -places[0][1]);
+openStop(0);
+new ResizeObserver(fit).observe(canvas);
+document.fonts.ready.then(fit);
