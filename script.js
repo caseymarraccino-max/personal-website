@@ -75,6 +75,7 @@ let zoom = 1;
 let stop = 0;
 let motion = 0;
 let labelSizes = [];
+const labelSpots = [];
 
 // Globe colors come from the stylesheet, so each theme can set its own
 let colors = {};
@@ -107,25 +108,65 @@ function draw() {
   ctx.beginPath(); path(globeLib.borders); ctx.strokeStyle = colors.borders; ctx.lineWidth = .75; ctx.stroke();
 
   const [lon, lat] = projection.rotate();
-  const labels = [];
-  // The open stop goes first so its label always shows; labels that would cover another are dropped
-  const order = [stop, ...pins.keys()].filter((i, n, all) => all.indexOf(i) === n);
-  order.forEach(i => {
-    const pin = pins[i];
+  const box = globe.clientWidth < 420 ? { w: 11, h: 16 } : { w: 14, h: 20 };
+  const heads = pins.map((pin, i) => {
     const [x, y] = projection(places[i]);
     const facing = globeLib.geoDistance(places[i], [-lon, -lat]) < 1.4;
     pin.hidden = !facing || Math.hypot(x - r, y - r) > r - 4;
-    if (pin.hidden) return;
+    if (pin.hidden) return null;
     pin.style.left = `${x}px`;
     pin.style.top = `${y}px`;
-    const width = labelSizes[i] + 12;
-    const left = x + width > size || (x - width > 0 && pin.dataset.side === 'left');
-    const top = y + (Number(pin.dataset.nudge) || 0);
-    const box = [left ? x - width : x + 8, top - 9, left ? x - 8 : x + width, top + 9];
-    const clash = labels.some(o => box[0] < o[2] && o[0] < box[2] && box[1] < o[3] && o[1] < box[3]);
-    if (!clash) labels.push(box);
-    pin.classList.toggle('pin--left', left);
-    pin.classList.toggle('pin--quiet', clash);
+    const grow = i === stop ? 1.3 : 1;
+    return [x - box.w * grow / 2, y - box.h * grow, x + box.w * grow / 2, y];
+  });
+  const overlaps = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  // Distance from a name to the middle of a pin
+  const away = (label, head) => {
+    const x = (head[0] + head[2]) / 2;
+    const y = (head[1] + head[3]) / 2;
+    return Math.hypot(Math.max(label[0] - x, 0, x - label[2]), Math.max(label[1] - y, 0, y - label[3]));
+  };
+  const labels = [];
+  // The open stop goes first so its name always shows. Each name takes the first spot around
+  // its pin that is clear of every other pin and name and closest to its own pin, and is
+  // dropped if there is none.
+  const order = [stop, ...pins.keys()].filter((i, n, all) => all.indexOf(i) === n);
+  order.forEach(i => {
+    const head = heads[i];
+    if (!head) return;
+    const pin = pins[i];
+    const [x, y] = [(head[0] + head[2]) / 2, head[3]];
+    const [w, h] = labelSizes[i];
+    const middle = (head[1] + y) / 2 - h / 2;
+    const right = head[2] + 2;
+    const left = head[0] - 2 - w;
+    const sides = pin.dataset.side === 'left' ? [left, right] : [right, left];
+    const spots = [
+      ...sides.map(side => [side, middle]),
+      ...sides.map(side => [side, head[1] - h / 2]),
+      ...sides.map(side => [side, y - h / 2]),
+      ...[w / 2, 0, w].map(shift => [x - shift, y + 2]),
+      ...[w / 2, 0, w].map(shift => [x - shift, head[1] - h - 2])
+    ];
+    const covered = ([sx, sy]) => {
+      const label = [sx, sy, sx + w, sy + h];
+      if (sx < 0 || sy < 0 || label[2] > size || label[3] > size) return Infinity;
+      const near = away(label, head);
+      const others = heads.filter((other, n) => other && n !== i);
+      const hits = [...labels, ...others].filter(other => overlaps(label, other)).length;
+      return hits * 10 + others.filter(other => away(label, other) < near).length;
+    };
+    // Keep the last spot while it still works, so names don't jump around during a spin
+    const last = labelSpots[i];
+    const counts = spots.map(covered);
+    const spot = counts[last] === 0 ? last : counts.indexOf(Math.min(...counts));
+    const quiet = counts[spot] > 0 && i !== stop;
+    if (!quiet) labelSpots[i] = spot;
+    const [sx, sy] = spots[spot];
+    if (!quiet) labels.push([sx, sy, sx + w, sy + h]);
+    pin.style.setProperty('--x', `${sx - x}px`);
+    pin.style.setProperty('--y', `${sy - y}px`);
+    pin.classList.toggle('pin--quiet', quiet);
   });
 }
 
@@ -135,7 +176,10 @@ function fit() {
   const scale = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = canvas.height = Math.round(size * scale);
   pins.forEach(pin => { pin.hidden = false; });
-  labelSizes = pins.map(pin => pin.querySelector('span').offsetWidth);
+  labelSizes = pins.map(pin => {
+    const label = pin.querySelector('span');
+    return [label.offsetWidth, label.offsetHeight];
+  });
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   draw();
 }

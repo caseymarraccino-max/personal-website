@@ -169,22 +169,26 @@ a { color: var(--blue); text-underline-offset: .2em; }
 
 /* Travel globe */
 .travel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
-.globe { position: relative; max-width: 36rem; margin-inline: auto; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.globe { container: globe / inline-size; position: relative; max-width: 36rem; margin-inline: auto; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .globe.is-dragging, .is-dragging .pin::before, .is-dragging .pin span { cursor: grabbing; }
 .globe canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; }
 .globe__controls { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1.25rem; }
 .travel__globe[hidden], .pin[hidden] { display: none; }
-.pin { position: absolute; display: flex; align-items: center; gap: .25rem; padding: 0; border: 0; background: none; color: var(--ink); font: 600 .9375rem/1.1 var(--body); white-space: nowrap; pointer-events: none; transform: translate(-.4rem, -50%); }
-.pin::before { content: ""; flex: none; width: .8rem; height: .8rem; border: 2px solid #fff; border-radius: 50%; background: var(--blue); }
-.pin--left { flex-direction: row-reverse; transform: translate(calc(-100% + .4rem), -50%); }
-.pin::before, .pin span { pointer-events: auto; cursor: pointer; }
-.pin span { padding: .1rem .25rem; border-radius: 2px; }
-.pin--up span { transform: translateY(-9px); }
-.pin--down span { transform: translateY(9px); }
+.pin { position: absolute; width: 0; height: 0; padding: 0; border: 0; background: none; color: var(--ink); font: 600 .75rem/1.2 var(--body); white-space: nowrap; }
+.pin::before { content: ""; position: absolute; left: -7px; bottom: 0; width: 14px; height: 20px; transform-origin: 50% 100%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 20'%3E%3Cpath d='M7 .5C3.4.5.5 3.4.5 7c0 4.6 6.5 12.2 6.5 12.2S13.5 11.6 13.5 7C13.5 3.4 10.6.5 7 .5z' fill='%23d3281e' stroke='%237d120c'/%3E%3Ccircle cx='7' cy='7' r='2.4' fill='%23fff'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.pin::before, .pin span { cursor: pointer; }
+.pin span { position: absolute; left: var(--x, 9px); top: var(--y, -18px); padding: 1px 3px; border-radius: 2px; background: rgba(255, 255, 255, .8); }
+.pin:hover { z-index: 2; }
 .pin:hover span { text-decoration: underline; text-underline-offset: .2em; }
+.pin:focus-visible { outline: none; }
+.pin:focus-visible span { outline: 2px solid var(--ink); outline-offset: 1px; }
 .pin[aria-pressed="true"] { z-index: 1; }
-.pin[aria-pressed="true"]::before { background: var(--yellow); border-color: var(--ink); }
-.pin[aria-pressed="true"] span { background: var(--ink); color: #fff; }
+.pin[aria-pressed="true"]::before { transform: scale(1.3); }
+.pin[aria-pressed="true"] span { background: #00573d; color: #fff; }
+@container globe (width < 420px) {
+  .pin { font-size: .6875rem; }
+  .pin::before { left: -5.5px; width: 11px; height: 16px; }
+}
 .place { margin-bottom: 1.25rem; }
 .place h4 { font: 700 2rem/1.1 var(--display); margin: 0 0 .25rem; }
 .place p { margin: 0 0 .5rem; max-width: 55ch; }
@@ -233,8 +237,6 @@ a { color: var(--blue); text-underline-offset: .2em; }
 
 @media (max-width: 700px) {
   .shelf, .shelf--pair { grid-template-columns: minmax(0, 1fr); }
-  .pin { font-size: .8125rem; }
-  .pin::before { width: .7rem; height: .7rem; }
   .nav { position: relative; }
   .nav__toggle { display: block; }
   .nav__links { display: none; position: absolute; inset: 100% 0 auto; flex-direction: column; gap: 0; padding: .5rem var(--gutter) 1rem; background: var(--ground); border-bottom: 1px solid var(--line); }
@@ -337,10 +339,6 @@ h2 { font-size: clamp(2.3rem, 4.6vw, 3.4rem); width: fit-content; padding-bottom
 /* Trophies and globe */
 .fun { background: none; }
 .trophy__flip, .globe__controls button { border: 2px solid var(--ink); border-radius: var(--wobble); padding-inline: 1.2rem; }
-.pin::before { background: #fff; border: 3px solid var(--ink); width: .95rem; height: .95rem; }
-.pin span { background: rgba(255, 255, 255, .8); }
-.pin[aria-pressed="true"]::before { background: #00573d; border-color: var(--ink); }
-.pin[aria-pressed="true"] span { color: #fff; background: #00573d; }
 
 .contact { background: rgba(203, 219, 184, .55); border-top: 2px solid var(--ink); }
 
