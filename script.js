@@ -322,3 +322,13 @@ turn(-places[0][0], -places[0][1]);
 openStop(0);
 new ResizeObserver(fit).observe(canvas);
 document.fonts.ready.then(fit);
+
+// Steel bridge 3D model: loaded only when it comes near the screen, over a still picture of the same view
+const model = document.getElementById('bridge-model');
+new IntersectionObserver((entries, watch) => {
+  if (!entries.some(e => e.isIntersecting)) return;
+  watch.disconnect();
+  const code = document.createElement('script');
+  code.src = model.dataset.src;
+  document.body.append(code);
+}, { rootMargin: '400px' }).observe(model);

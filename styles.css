@@ -116,7 +116,6 @@ a { color: var(--blue); text-underline-offset: .2em; }
 
 /* Steel bridge */
 .bridge { background: var(--blue); color: #fff; padding-block: clamp(4rem, 8vw, 6.5rem); }
-.bridge :focus-visible { outline-color: var(--yellow); }
 .bridge__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 2.5rem clamp(2rem, 5vw, 4.5rem); align-items: center; }
 .bridge__result { font: 600 1.375rem/1.3 var(--display); color: var(--yellow); margin: .9rem 0 1.5rem; }
 .bridge__text p:last-child { margin: 0; }
@@ -253,12 +252,12 @@ a { color: var(--blue); text-underline-offset: .2em; }
   .photos img, .trophy__card, .trophy img, .place img { transition: none; }
 }
 
-/* Field notebook: graph paper, dark green ink, a red pencil, and a cutting mat for the projects */
+/* Field notebook: graph paper, dark green ink, and a red pencil */
 :root {
   color-scheme: light;
   --ground: #f8f5e8; --dusk: #ecefdc; --ink: #12382a; --muted: #44604f; --line: #b9c8b2;
   --blue: #12382a; --yellow: #f8f5e8; --yellow-deep: #dfe6cb;
-  --red: #c02f26; --mat: #12382a;
+  --red: #c02f26;
   --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --display: "Architects Daughter", "Comic Sans MS", cursive;
   --grid: rgba(22, 84, 56, .09); --grid-bold: rgba(22, 84, 56, .15);
@@ -284,8 +283,6 @@ h2 { font-size: clamp(2.3rem, 4.6vw, 3.4rem); width: fit-content; padding-bottom
 
 .btn, .bridge .btn { color: var(--ground); background: var(--ink); border: 2px solid var(--ink); border-radius: var(--wobble); padding: .75rem 1.6rem; }
 .btn:hover { color: var(--ink); background: var(--ground); }
-.bridge .btn { color: var(--mat); background: #f8f5e8; border-color: #f8f5e8; }
-.bridge .btn:hover { color: #f8f5e8; background: transparent; }
 
 .hero { overflow-x: clip; background: none; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); padding-inline: max(var(--gutter), calc((100% - 78rem) / 2 + var(--gutter))); column-gap: clamp(2rem, 5vw, 4.5rem); }
 .hero__text { padding: 3rem 0 1rem; }
@@ -326,15 +323,10 @@ h2 { font-size: clamp(2.3rem, 4.6vw, 3.4rem); width: fit-content; padding-bottom
 .place__photos, .place__row { gap: .75rem; }
 .is-video::after { color: #fff; background: var(--red); border-radius: var(--wobble); padding-inline: .8rem; }
 
-/* Projects on a green cutting mat */
-.bridge { color: #f3f2e2; background-color: var(--mat); border-block: 3px solid #0b2a1e;
-  background-image:
-    linear-gradient(rgba(226, 240, 208, .2) 1px, transparent 1px), linear-gradient(90deg, rgba(226, 240, 208, .2) 1px, transparent 1px),
-    linear-gradient(rgba(226, 240, 208, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(226, 240, 208, .07) 1px, transparent 1px);
-  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px; }
+/* Projects, on the same graph paper as the rest */
+.bridge { color: var(--ink); background: none; }
 .bridge h3 { font-size: 1.75rem; }
-.bridge__result { font-weight: 400; color: #f3d768; }
-.bridge :focus-visible { outline-color: #f3d768; }
+.bridge__result { font-weight: 400; color: var(--red); }
 
 /* Trophies and globe */
 .fun { background: none; }
@@ -356,9 +348,9 @@ h2 { font-size: clamp(2.3rem, 4.6vw, 3.4rem); width: fit-content; padding-bottom
 @media (max-width: 860px) { :root { --gutter: 24px; } }
 html { scroll-padding-top: 72px; }
 body { font-size: 17px; line-height: 24px; }
-body, .bridge { background-position: 0 0; }
+body { background-position: 0 0; }
 .site-header { background-position: 0 0; }
-@media (min-width: 1248px) { body, .site-header, .bridge { background-position-x: calc(50% + 60px), calc(50% + 60px), calc(50% + 12px), calc(50% + 12px); } }
+@media (min-width: 1248px) { body, .site-header { background-position-x: calc(50% + 60px), calc(50% + 60px), calc(50% + 12px), calc(50% + 12px); } }
 
 h1, h2, h3, h4, .nav__name, .hero__role, .facts dt, .bridge__result, .trophy__team { --k: .2915em; }
 main p, h1, h2, h3, h4, .role li, .facts dt, .facts dd, .contact__links li, .footer, .nav__name, .nav__links a, .trophy__front span { position: relative; top: calc(.5lh - 1px - var(--k)); }
@@ -373,7 +365,6 @@ p, main p { margin: 0 0 24px; }
 h2, #experience h2, .bridge h2, .fun h2, .contact h2, .about__text h2 { font-size: 50px; line-height: 72px; margin: 0 0 24px; padding: 0; background-position: left 100%; background-size: 100% 12px; }
 h2 { background-origin: border-box; padding-bottom: 14px !important; margin-bottom: 34px !important; }
 .section, .contact, .bridge, .fun { padding-block: 96px; }
-.bridge { border: 0; box-shadow: inset 0 3px #0b2a1e, inset 0 -3px #0b2a1e; }
 .contact { border: 0; box-shadow: inset 0 2px var(--ink); }
 
 .hero__text { align-self: start; padding: 48px 0 24px; }
@@ -482,7 +473,6 @@ main :is(h1, h2)[tabindex]:focus { outline: none; }
 .nav__links a[href^="#"] { position: relative; background: #dde6cb; border: 2px solid var(--ink); border-bottom: 0; border-radius: 12px 14px 0 0 / 14px 11px 0 0; }
 .nav__links a[href^="#"]:hover { background: #cbd9b5; }
 .nav__links a[href^="#"][aria-current] { padding-top: 17px; margin-bottom: -2px; padding-bottom: 15px; background: var(--tab, var(--ground)); color: var(--tab-ink, var(--ink)); }
-.nav__links a[href="#projects"] { --tab: var(--mat); --tab-ink: #f3f2e2; }
 .nav__links a[href="#contact"] { --tab: #dfe7ce; }
 .nav__links a:not([href^="#"]) { padding-inline: 16px 0; text-decoration: underline; text-underline-offset: .2em; }
 .nav__links a:not([href^="#"]):hover { text-decoration-thickness: 2px; }
@@ -519,7 +509,7 @@ h1, h2, h3, h4, .nav__name, .hero__role, .facts dt, .bridge__result, .trophy__te
 h1, h2, h3, h4, .hero h1, .nav__name, .role__head h3, .bridge h3, .fun__title, .trophy__team, .place h4, .facts dt { font-weight: 600; }
 .hero h1 { letter-spacing: -.02em; }
 .hero__role { font-weight: 500; }
-.bridge__result { font-weight: 500; color: #dcc27f; }
+.bridge__result { font-weight: 500; }
 h2 { background: linear-gradient(var(--red), var(--red)) left calc(100% - 4px) / 100% 2px no-repeat !important; }
 .nav__links a[href^="#"] { border-width: 1.5px; border-bottom: 0; border-radius: 4px 4px 0 0; background: #e6ebd8; }
 .site-header { box-shadow: 0 1.5px var(--ink); }
@@ -530,7 +520,6 @@ h2 { background: linear-gradient(var(--red), var(--red)) left calc(100% - 4px) /
 .hero__photo img { width: 100%; border: 1px solid var(--ink); max-height: none; }
 .hero__photo figcaption { padding: 12px 0 0; color: var(--muted); }
 .photos button, .photos button:nth-child(n), .place__row button { transform: none; border: 1px solid rgba(18, 56, 42, .55); border-radius: 0; box-shadow: none; }
-.bridge .photos button { border-color: rgba(243, 242, 226, .45); }
 .photos button:hover, .photos button:focus-visible { transform: none; }
 .photos { gap: 12px; }
 .is-video::after { background: var(--ink); border-radius: 0; font-weight: 500; }
@@ -617,3 +606,14 @@ h2 { background: linear-gradient(var(--red), var(--red)) left calc(100% - 4px) /
 @media (min-width: 701px) and (max-width: 1000px) { .nav__links a[href^="#"] { padding-inline: 13px; } }
 @media (max-width: 380px) { .nav__links { gap: 2px; } .nav__links a[href^="#"] { padding-inline: 3px; font-size: 14px; } }
 @media (max-width: 345px) { .nav__links a[href^="#"] { padding-inline: 1px; font-size: 13px; letter-spacing: -.01em; } }
+
+/* Steel bridge 3D model, drawn straight on the page (bridge-model.js) */
+.model { margin: 24px 0 0; }
+.model__stage { height: 432px; overflow: hidden; }
+.model__stage canvas, .model__stage img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.model__stage canvas { cursor: grab; }
+.model__stage canvas:active { cursor: grabbing; }
+.bridge .model__stage canvas:focus-visible { outline: 2px solid var(--red); outline-offset: -4px; }
+.model__stage:not(.is-live) ~ figcaption .model__hint { display: none; }
+.model figcaption { line-height: 24px; }
+@media (max-width: 700px) { .model__stage { height: 288px; } }
