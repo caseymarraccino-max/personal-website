@@ -1,5 +1,5 @@
-// The opening photo. The button shows the next one in this list, then starts over.
-// The first photo is the one written in index.html. An entry with a video plays it, silent and looping.
+// The opening photo. The button shows the others in a random order, each one once before any repeats.
+// The page always opens on the first photo, which is written in index.html. An entry with a video plays it, silent and looping.
 {
   const photos = [
     { src: 'img/nv5-deck-pour.jpg' },
@@ -19,14 +19,22 @@
   photos[0].caption = caption.textContent;
   photos[0].alt = img.alt;
   let now = 0;
+  let next;
+  let left = photos.map((_, i) => i).slice(1);
+  const draw = () => {
+    if (!left.length) left = photos.map((_, i) => i).filter(i => i !== now);
+    next = left.splice(Math.floor(Math.random() * left.length), 1)[0];
+  };
+  draw();
   let video;
   const load = i => { const p = photos[i]; if (!p.file) { p.file = new Image(); p.file.src = p.src; } return p.file; };
 
   button.hidden = false;
   // Fetch the next photo as soon as someone reaches for the button
-  ['pointerenter', 'focus'].forEach(e => button.addEventListener(e, () => load((now + 1) % photos.length)));
+  ['pointerenter', 'focus'].forEach(e => button.addEventListener(e, () => load(next)));
   button.addEventListener('click', async () => {
-    const want = now = (now + 1) % photos.length;
+    const want = now = next;
+    draw();
     try { await load(want).decode(); } catch {}
     if (want !== now) return; // clicked again while it loaded
     const p = photos[now];
@@ -43,7 +51,7 @@
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) video.play().catch(() => {});
     }
     caption.textContent = p.caption;
-    load((now + 1) % photos.length);
+    load(next);
   });
   // Leaving the tab pauses the video
   addEventListener('hashchange', () => setTimeout(() => { if (video && !figure.getClientRects().length) video.pause(); }));

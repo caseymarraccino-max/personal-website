@@ -271,7 +271,7 @@ main .place__note { margin-top: 16px; }
 .about__text p:last-child { margin-bottom: 0; }
 .hero__under { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding-top: 12px; min-height: 56px; }
 .hero__photo .hero__under figcaption { padding-top: 0; }
-.hero__more { flex: none; padding: 9px 16px; font: 500 15px/20px var(--body); color: var(--accent); background: none; border: 1px solid currentColor; border-radius: 4px; cursor: pointer; }
+.hero__more { font: 500 15px/20px var(--body); border-radius: 4px; cursor: pointer; }
 .hero__more:hover { color: #fff; background: var(--accent); border-color: var(--accent); }
 @media (max-width: 860px) { .home > .about { padding-block: 40px 48px; } .home > .wrap > .turn { margin-bottom: 48px; } }
 .home .turn a:only-child { margin-left: auto; }
@@ -291,3 +291,19 @@ main .place__note { margin-top: 16px; }
 .hero__photo img[hidden] { display: none; }
 .hero__photo video { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: #000; }
 @media (min-width: 1000px) and (max-height: 800px) { .hero__photo video { max-height: 300px; } }
+/* Larger opening photo; the facts below line up with it */
+.hero, .about { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 48px; }
+.hero h1 { font-size: 62px; }
+.hero__frame { position: relative; }
+.hero__photo figcaption { min-height: 56px; }
+@media (max-width: 1160px) { .hero, .about { column-gap: 36px; } .hero h1 { font-size: 45px; } }
+@media (min-width: 1000px) and (max-height: 800px) { .hero h1 { font-size: 50px; } .hero__photo :is(img, video) { max-height: 350px; } }
+@media (max-width: 1160px) and (min-width: 861px) { .hero h1 { font-size: 45px; } }
+@media (max-width: 860px) { .hero, .about { grid-template-columns: minmax(0, 1fr); } .hero h1 { font-size: 54px; } }
+@media (max-width: 700px) { .hero h1 { font-size: 44px; } .hero__frame { margin-inline: calc(-1 * var(--gutter)); } }
+
+.hero__more { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.hero__more svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Shuffle in the photo's corner */
+.hero__more { position: absolute; right: 14px; top: 14px; min-height: 44px; padding: 0 16px 0 13px; color: var(--ink); background: #fff; border: 0; box-shadow: 0 1px 8px rgba(0, 0, 0, .3); }
+.hero__more[hidden] { display: none; }
