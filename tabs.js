@@ -3,11 +3,10 @@
   const root = document.documentElement;
   const sections = [...document.querySelectorAll('main > section')];
   const links = [...document.querySelectorAll('.nav__links a[href^="#"]')];
-  const label = s => s.id === 'top' ? 'Home' : links.find(a => a.hash === `#${s.id}`).textContent;
+  const label = s => links.find(a => a.hash === `#${s.id}`).textContent;
 
   // Links to the tabs on either side, at the end of each one
   sections.forEach((section, i) => {
-    if (section.id === 'top') return;
     const turn = document.createElement('nav');
     turn.className = 'turn';
     turn.setAttribute('aria-label', 'Previous and next section');
