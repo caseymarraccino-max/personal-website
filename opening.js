@@ -13,7 +13,7 @@
     { src: 'img/opening-basketball.jpg', caption: 'Me getting rim stuffed' },
     { src: 'img/opening-atitlan-cliff-jump.jpg', caption: 'Lake Atitlán cliff jump' },
     { src: 'img/opening-uva-field-rush.jpg', caption: 'UVA field rush' },
-    { src: 'img/opening-ultimate.jpg', video: 'video/opening-ultimate.mp4', caption: 'Short-lived ultimate frisbee days' },
+    { src: 'img/opening-ultimate-frisbee.jpg', video: 'video/opening-ultimate-frisbee.mp4', caption: 'Short-lived ultimate frisbee days' },
   ];
   const figure = document.querySelector('.hero__photo');
   const img = figure.querySelector('img');
