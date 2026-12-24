@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="styles.css?v=c4d15a2a">
+  <link rel="stylesheet" href="styles.css?v=0030e4cc">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -221,25 +221,84 @@
         <div class="model__stage" id="bridge-model" data-src="bridge-model.js?v=5826e11b"><img loading="lazy" src="img/bridge-model.png" width="2720" height="864" alt="3D model of the steel bridge, with orange chords and bracing and navy webs and legs"></div>
         <figcaption class="wrap">Our 2026 competition bridge, built from my SAP2000 model. <span class="model__hint">Drag to turn it.</span></figcaption>
       </figure>
-      <div class="wrap studies">
-        <article>
-          <div class="photos photos--wide" data-gallery>
-            <button type="button" data-full="img/research-load-test.jpg"><img loading="lazy" src="img/research-load-test-sm.jpg" alt="The UVA steel bridge under the MTS load frame"></button>
-          </div>
+      <div class="wrap bridge__grid study">
+        <div class="bridge__text">
           <h3>Steel Bridge Model Calibration</h3>
           <p class="bridge__result">Independent research, model error cut from 38% to under 2%</p>
           <p>I load-tested our 2026 competition bridge and found that our SAP2000 model was 35 to 38% too stiff. Using Python to run the model through a range of connection stiffnesses, I traced nearly all of the error to bolted connections modeled as perfectly rigid. One spring value at those connections brought the model within 1.6% of the measured stiffness.</p>
           <a class="btn" href="Casey_Marraccino_Steel_Bridge_Calibration_Report.pdf" target="_blank" rel="noopener" aria-label="Read the steel bridge calibration report (PDF)">Read the report (PDF)</a>
-        </article>
-        <article>
-          <div class="photos photos--wide" data-gallery>
-            <button type="button" class="is-video" data-video="video/dynamics-frames.mp4" data-full="img/dynamics-frames-poster.jpg"><img loading="lazy" src="img/dynamics-frames-poster.jpg" alt="Animation of a steel moment frame and a braced frame swaying in the same earthquake record"></button>
+        </div>
+        <div class="photos photos--wide" data-gallery>
+            <button type="button" data-full="img/research-load-test.jpg"><img loading="lazy" src="img/research-load-test-sm.jpg" alt="The UVA steel bridge under the MTS load frame"></button>
           </div>
+      </div>
+      <div class="wrap load" id="bridge-load">
+        <div class="load__bar">
+          <div class="load__weight">
+            <button type="button" data-load="less">Remove 50 lb</button>
+            <button type="button" data-load="more">Add 50 lb</button>
+          </div>
+          <div class="load__spots"><span>Drag the weight along the bridge, or jump to a test:</span>
+            <button type="button" data-x="108">12 in west of midspan</button>
+            <button type="button" data-x="132">12 in east of midspan</button>
+          </div>
+        </div>
+        <canvas tabindex="0" role="slider" aria-label="Weight position on the side view of the steel bridge" data-still="img/bridge-side.png"></canvas>
+        <dl class="load__read">
+          <div><dt>Calibrated model</dt><dd data-load="calibrated">0.00 in</dd></div>
+          <div><dt>Load test</dt><dd data-load="test">0.00 in</dd></div>
+          <div><dt><span class="load__dash"></span>Original model</dt><dd data-load="original">0.00 in</dd></div>
+        </dl>
+        <p class="load__note">Deflection under the weight, drawn 30 times larger than life. It counts from a 100 lb preload, as at competition.</p>
+      </div>
+      <div class="wrap shake" id="shake-table">
+        <div class="shake__intro">
           <h3>Moment Frame vs. Braced Frame</h3>
           <p class="bridge__result">Structural Dynamics term project</p>
           <p>I compared two steel framing systems for a four-story office building by running the 1940 El Centro earthquake record through both in SAP2000. The moment frame swayed about twice as far. The braced frame shook its roof twice as hard, but that gap nearly disappeared once the model let the steel yield.</p>
           <a class="btn" href="Casey_Marraccino_Structural_Dynamics_Report.pdf" target="_blank" rel="noopener" aria-label="Read the structural dynamics report (PDF)">Read the report (PDF)</a>
-        </article>
+        </div>
+        <div class="shake__panel">
+        <div class="shake__controls">
+          <fieldset>
+            <legend>Shaking</legend>
+            <div class="shake__pick">
+              <label><input type="radio" name="shake-mode" value="quake" checked><span>El Centro, 1940</span></label>
+              <label><input type="radio" name="shake-mode" value="table"><span>Set the speed</span></label>
+            </div>
+          </fieldset>
+          <div class="shake__buttons">
+            <button type="button" data-shake="play">Play</button>
+            <button type="button" data-shake="reset">Start over</button>
+          </div>
+        </div>
+        <div class="shake__speed" data-shake="speed-row" hidden>
+          <label for="shake-speed" data-shake="speed-text">One shake every 1.0 seconds</label>
+          <input type="range" id="shake-speed" data-shake="speed" min="-1.5" max="1.15" step="0.002" value="0">
+          <div class="shake__marks"><span>Try each frame’s own rhythm:</span>
+            <button type="button" data-period="1.729">moment frame, 1.7 s</button>
+            <button type="button" data-period="0.679">braced frame, 0.68 s</button>
+          </div>
+        </div>
+        <div class="shake__stage">
+          <canvas role="img" aria-label="Side view of a four-story moment frame and a braced frame swaying on the same shaking ground, with a chart of roof sway over time"></canvas>
+          <div class="shake__read">
+            <h4>Moment frame</h4>
+            <dl>
+              <div><dt>Peak sway</dt><dd><span data-shake="smf-sway">0.0</span> in</dd></div>
+              <div><dt>Peak shaking</dt><dd><span data-shake="smf-g">0.00</span> g</dd></div>
+            </dl>
+          </div>
+          <div class="shake__read shake__read--scbf">
+            <h4>Braced frame</h4>
+            <dl>
+              <div><dt>Peak sway</dt><dd><span data-shake="scbf-sway">0.0</span> in</dd></div>
+              <div><dt>Peak shaking</dt><dd><span data-shake="scbf-g">0.00</span> g</dd></div>
+            </dl>
+          </div>
+        </div>
+        <p class="shake__note">Peaks are at the roof, and sway is drawn 6 times larger than life. <span data-shake="source"></span></p>
+        </div>
       </div>
       <div class="wrap bridge__grid asc">
         <div class="bridge__text">
@@ -583,5 +642,7 @@
 
   <script src="globe-lib.js?v=af0aecb4"></script>
   <script src="script.js?v=c6494cbb"></script>
+  <script src="shake-table.js?v=9ea975c5"></script>
+  <script src="bridge-load.js?v=5f49ec1c"></script>
 </body>
 </html>
