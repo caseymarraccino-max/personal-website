@@ -107,6 +107,7 @@ h2 { font-size: 44px; line-height: 1.1; letter-spacing: -.02em; margin-bottom: 4
 .role li { margin-bottom: 10px; }
 .role li::marker { color: var(--accent); }
 .role__body > p:last-child { margin: 0; }
+.role__body > p.role__file { margin-top: 14px; }
 
 /* Photos: each tile keeps roughly its own proportions */
 .photos { --h: 208px; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
