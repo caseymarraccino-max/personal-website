@@ -12,6 +12,7 @@
     { src: 'img/opening-bike.jpg', caption: 'My beautiful bike' },
     { src: 'img/opening-basketball.jpg', caption: 'Me getting rim stuffed' },
     { src: 'img/opening-atitlan-cliff-jump.jpg', caption: 'Lake Atitlán cliff jump' },
+    { src: 'img/opening-uva-field-rush.jpg', caption: 'UVA field rush' },
   ];
   const figure = document.querySelector('.hero__photo');
   const img = figure.querySelector('img');
